@@ -1,0 +1,139 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens. Two rules keep the interface calm:
+ * - The accent (copper) means "now": today, in focus, needs you. It is never decoration.
+ * - Red is only for late or destructive, green only for done.
+ */
+:root {
+  color-scheme: light;
+  --canvas: #f7f7f6;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --hover: #f0f0ee;
+  --line: #e6e6e3;
+  --line-strong: #d3d3cf;
+  --ink: #1a1a1b;
+  --ink-2: #56565b;
+  --ink-3: #6f6f75;
+  --accent: #ad4f17;
+  --accent-soft: #fbeee5;
+  --info: #2360b0;
+  --info-soft: #e9f1fb;
+  --success: #1c7445;
+  --success-soft: #e6f4ec;
+  --danger: #c02f2f;
+  --danger-soft: #fcebeb;
+  --primary: #1a1a1b;
+  --primary-ink: #ffffff;
+  --chart-1: #c8682c;
+  --chart-2: #257de0;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #0d0d0e;
+  --surface: #151516;
+  --raised: #1c1c1e;
+  --hover: #202023;
+  --line: #262629;
+  --line-strong: #3a3a3f;
+  --ink: #ededee;
+  --ink-2: #a9a9b0;
+  --ink-3: #8b8b93;
+  --accent: #eb9a63;
+  --accent-soft: #2e1f15;
+  --info: #7db0f3;
+  --info-soft: #17243a;
+  --success: #63c591;
+  --success-soft: #14291e;
+  --danger: #f27b7b;
+  --danger-soft: #331a1a;
+  --primary: #ededee;
+  --primary-ink: #121213;
+  --chart-1: #d9783a;
+  --chart-2: #338ced;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-ui: 0.8125rem;
+  --text-ui--line-height: 1.25rem;
+  --animate-in: in 140ms ease-out;
+  --animate-sheet: sheet 200ms cubic-bezier(0.32, 0.72, 0, 1);
+  @keyframes in {
+    from { opacity: 0; transform: translateY(4px); }
+  }
+  @keyframes sheet {
+    from { opacity: 0; transform: translateX(24px); }
+  }
+}
+
+@layer base {
+  * { border-color: var(--line); }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--canvas); color: var(--ink); font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.375rem; -webkit-font-smoothing: antialiased; }
+  button:not(:disabled), select, summary, [role="button"] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+  h1, h2, h3 { text-wrap: balance; }
+}
+
+@utility tabular { font-variant-numeric: tabular-nums; }
+
+.document {
+  --tw-prose-body: var(--ink);
+  --tw-prose-headings: var(--ink);
+  --tw-prose-links: var(--info);
+  --tw-prose-bold: var(--ink);
+  --tw-prose-counters: var(--ink-3);
+  --tw-prose-bullets: var(--ink-3);
+  --tw-prose-hr: var(--line);
+  --tw-prose-quotes: var(--ink-2);
+  --tw-prose-quote-borders: var(--line-strong);
+  --tw-prose-code: var(--ink);
+  --tw-prose-pre-code: var(--ink);
+  --tw-prose-pre-bg: var(--hover);
+  --tw-prose-th-borders: var(--line-strong);
+  --tw-prose-td-borders: var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+
+@media print {
+  :root, .dark {
+    color-scheme: light;
+    --canvas: #fff; --surface: #fff; --line: #ddd; --ink: #111; --ink-2: #444; --ink-3: #555;
+  }
+  @page { margin: 16mm; }
+}
