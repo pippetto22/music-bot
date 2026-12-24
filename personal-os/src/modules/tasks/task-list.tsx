@@ -101,7 +101,7 @@ export function TaskContext({ task, relations }: { task: Task; relations: Relati
   for (const [column, collection] of CONTEXT) {
     const id = task[column];
     const title = id && relations[collection]?.find((o) => o.id === id)?.title;
-    if (title) return <Link href={recordHref(collection, { id })} className="max-w-56 truncate hover:text-ink hover:underline">{title}</Link>;
+    if (title) return <Link href={recordHref(collection, { id })} className="-my-0.5 max-w-72 truncate py-0.5 hover:text-ink hover:underline">{title}</Link>;
   }
   return null;
 }
@@ -117,7 +117,7 @@ export function TaskRow({ task, actions, relations, onOpen, showContext = true }
       <Checkbox className="mt-0.5" checked={done} disabled={saving} aria-label={`${task.title}: done`} onCheckedChange={(v) => actions.setStatus(task, v === true ? "done" : "todo")} />
       <div className="min-w-0 flex-1">
         <button type="button" disabled={saving} onClick={() => onOpen(task)} className={cn("text-left break-words hover:underline hover:underline-offset-4", done && "text-ink-3 line-through")}>{task.title}</button>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-ui text-ink-3 empty:hidden">
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-ui text-ink-3 empty:hidden">
           {!done && (task.priority === "urgent" || task.priority === "high") && <Badge tone={task.priority === "urgent" ? "danger" : "accent"}>{label("priority", task.priority)}</Badge>}
           <DueDate task={task} />
           {task.status === "in_progress" && <span className="text-info">In progress</span>}
@@ -129,7 +129,7 @@ export function TaskRow({ task, actions, relations, onOpen, showContext = true }
       </div>
       {!done && !saving && (
         <button type="button" aria-pressed={pinned} aria-label={pinned ? `Remove ${task.title} from today's priorities` : `Make ${task.title} a priority for today`} title={pinned ? "Priority for today" : "Make a priority for today"}
-          onClick={() => actions.setFocus(task, !pinned)} className={cn("relative rounded p-1 text-ink-3 before:absolute before:-inset-1.5 hover:text-ink md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100", pinned && "text-accent hover:text-accent md:opacity-100")}>
+          onClick={() => actions.setFocus(task, !pinned)} className={cn("relative rounded p-1 text-ink-3 before:absolute before:-inset-1.5 hover:text-ink pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100", pinned && "text-accent hover:text-accent pointer-fine:opacity-100")}>
           <Pin className={cn("size-4", pinned && "fill-current")} />
         </button>
       )}

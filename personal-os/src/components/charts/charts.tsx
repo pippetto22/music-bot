@@ -37,14 +37,31 @@ function Tip({ active, payload, series, format }: TipProps) {
   );
 }
 
+/** Clean steps for time: quarter hours, half hours, whole hours. */
+function minuteTicks(data: Point[], series: Series[]): number[] {
+  const max = Math.max(1, ...data.flatMap((d) => series.map((s) => Number(d[s.key] ?? 0))));
+  const step = [15, 30, 60, 120, 240, 480].find((s) => s * 4 >= max) ?? 960;
+  return Array.from({ length: Math.ceil(max / step) + 1 }, (_, i) => i * step);
+}
+
+/** Round numbers around the data: 1250, 1300, 1350 rather than 1247, 1322, 1397. */
+function roundTicks(min: number, max: number): number[] {
+  const span = Math.max(max - min, max * 0.04, 1), power = 10 ** Math.floor(Math.log10(span / 4));
+  const step = Math.max(1, [1, 2, 5, 10].map((n) => n * power).find((s) => s * 4 >= span)!);
+  const first = Math.max(0, Math.floor(min / step) * step), last = Math.ceil(max / step) * step;
+  return Array.from({ length: Math.round((last - first) / step) + 1 }, (_, i) => first + i * step);
+}
+
 /** The same numbers as text, for screen readers and for anyone who prefers a table. */
 function DataTable({ data, series, format, caption }: { data: Point[]; series: Series[]; format: ValueFormat; caption: string }) {
   return (
-    <table className="sr-only">
-      <caption>{caption}</caption>
-      <thead><tr><th>Period</th>{series.map((s) => <th key={s.key}>{s.name}</th>)}</tr></thead>
-      <tbody>{data.map((p, i) => <tr key={i}><th>{p.title ?? p.label}</th>{series.map((s) => <td key={s.key}>{typeof p[s.key] === "number" ? show(p[s.key] as number, format) : "–"}</td>)}</tr>)}</tbody>
-    </table>
+    <div className="sr-only">
+      <table>
+        <caption>{caption}</caption>
+        <thead><tr><th>Period</th>{series.map((s) => <th key={s.key}>{s.name}</th>)}</tr></thead>
+        <tbody>{data.map((p, i) => <tr key={i}><th>{p.title ?? p.label}</th>{series.map((s) => <td key={s.key}>{typeof p[s.key] === "number" ? show(p[s.key] as number, format) : "–"}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
   );
 }
 
@@ -61,7 +78,8 @@ export function Bars({ data, series, format = { kind: "number" }, caption, class
           <BarChart data={data} margin={{ top: 8, right: 0, bottom: 0, left: 0 }} barGap={2} accessibilityLayer={false}>
             <CartesianGrid vertical={false} stroke="var(--line)" />
             <XAxis dataKey="label" {...axis} interval="preserveStartEnd" />
-            <YAxis width={36} {...axis} axisLine={false} allowDecimals={false} tickCount={4} tickFormatter={(v: number) => (format.kind === "minutes" ? (v >= 60 ? `${Math.round(v / 6) / 10}h` : `${v}m`) : compact(v))} />
+            <YAxis width={36} {...axis} axisLine={false} allowDecimals={false} tickCount={4} {...(format.kind === "minutes" && { ticks: minuteTicks(data, series), domain: [0, minuteTicks(data, series).at(-1)!] })}
+              tickFormatter={(v: number) => (format.kind === "minutes" ? (v >= 60 ? `${v / 60}h` : `${v}m`) : compact(v))} />
             <Tooltip cursor={{ fill: "var(--hover)" }} isAnimationActive={false} content={(p) => <Tip {...(p as unknown as TipProps)} series={series} format={format} />} />
             {series.map((s) => <Bar key={s.key} dataKey={s.key} fill={`var(--chart-${s.color})`} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false} />)}
           </BarChart>
@@ -75,7 +93,7 @@ export function Bars({ data, series, format = { kind: "number" }, caption, class
 export function Trend({ data, name, target, caption, className }: { data: Point[]; name: string; target?: number | null; caption: string; className?: string }) {
   const series: Series[] = [{ key: "value", name, color: 1 }];
   const values = data.flatMap((d) => (typeof d.value === "number" ? [d.value] : [])).concat(target ?? []);
-  const min = Math.min(...values), max = Math.max(...values), pad = Math.max((max - min) * 0.15, max * 0.02, 1);
+  const ticks = roundTicks(Math.min(...values), Math.max(...values));
   return (
     <figure>
       <div aria-hidden className={cn("h-48", className)}>
@@ -84,7 +102,7 @@ export function Trend({ data, name, target, caption, className }: { data: Point[
             <CartesianGrid vertical={false} stroke="var(--line)" />
             <XAxis dataKey="label" {...axis} interval="preserveStartEnd" padding={{ left: 12, right: 12 }} />
             {/* Scores never start at zero, so the axis is zoomed to where they move. */}
-            <YAxis width={44} {...axis} axisLine={false} domain={[Math.max(0, Math.floor(min - pad)), Math.ceil(max + pad)]} tickCount={5} allowDecimals={false} tickFormatter={compact} />
+            <YAxis width={44} {...axis} axisLine={false} domain={[ticks[0]!, ticks.at(-1)!]} ticks={ticks} allowDecimals={false} tickFormatter={compact} />
             {typeof target === "number" && <ReferenceLine y={target} stroke="var(--ink-2)" strokeWidth={1.5} strokeDasharray="6 4" label={{ value: `Target ${formatNumber(target)}`, position: "insideTopLeft", fill: "var(--ink-2)", fontSize: 11, dy: -16 }} />}
             <Tooltip cursor={{ stroke: "var(--line-strong)" }} isAnimationActive={false} content={(p) => <Tip {...(p as unknown as TipProps)} series={series} format={{ kind: "number" }} />} />
             <Line dataKey="value" stroke="var(--chart-1)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" isAnimationActive={false}

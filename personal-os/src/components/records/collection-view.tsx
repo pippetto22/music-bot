@@ -10,7 +10,7 @@ import { RecordSheet } from "./record-sheet";
 import { useRecords } from "./use-records";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { EmptyState, Progress } from "@/components/ui/display";
+import { EmptyState, FilterRow, Progress } from "@/components/ui/display";
 import { Input, Select } from "@/components/ui/form";
 import { collectionHref, getCollection, getField } from "@/core/registry";
 import { isEmpty, type CollectionDef, type FieldDef, type FieldValue as Value, type RecordRow, type RelationOptions, type TableName } from "@/core/types";
@@ -124,10 +124,10 @@ export function CollectionView({ collection: id, rows: initial, relations, paren
               <Input type="search" aria-label={`Search ${collection.label.many.toLowerCase()}`} placeholder="Search" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-8 md:w-48" />
             </div>
           )}
-          {filterFields.map((field) => <Filter key={field.name} field={field} rows={rows} relations={relations} value={filters[field.name] ?? ""} onChange={(v) => {
+          {filterFields.length > 0 && <FilterRow>{filterFields.map((field) => <Filter key={field.name} field={field} rows={rows} relations={relations} value={filters[field.name] ?? ""} onChange={(v) => {
             setFilters(({ [field.name]: _, ...rest }) => (v ? { ...rest, [field.name]: v } : rest));
             remember(field.name, v);
-          }} />)}
+          }} />)}</FilterRow>}
           <div className="ml-auto flex items-center gap-2">
             {boardField && (
               <div role="group" aria-label="View" className="flex rounded-md border border-line-strong p-0.5">
@@ -194,7 +194,11 @@ export function CollectionView({ collection: id, rows: initial, relations, paren
       {truncated && <p className="mt-2 text-ui text-ink-3">Showing the first {rows.length} items.</p>}
 
       <RecordSheet open={isNew || record !== null} onClose={close} collection={id} record={record} relations={relations} defaults={defaults} hidden={parent ? hiddenIn(collection, parent.via) : []}
-        onSaved={(savedId) => { if (!record && collection.detail && !parent) router.push(`${collectionHref(id)}/${savedId}`); else close(); }}
+        onSaved={(savedId) => { if (!record && collection.detail && !parent) {
+            // Going back should return to the list, not to an empty form.
+            const go = params.has("new") ? router.replace : router.push;
+            go(`${collectionHref(id)}/${savedId}`);
+          } else close(); }}
         onDelete={record ? () => remove(record.id) : undefined} />
     </div>
   );

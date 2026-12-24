@@ -26,11 +26,13 @@ export interface RecordFormProps {
   hidden?: string[];
   onSaved: (id: string) => void;
   onCancel: () => void;
+  /** Called when something has been typed that closing would lose. */
+  onDirty?: () => void;
   footer?: React.ReactNode;
 }
 
 /** The one form behind every module, generated from the collection definition. */
-export function RecordForm({ collection: id, record, relations, defaults, hidden = [], onSaved, onCancel, footer }: RecordFormProps) {
+export function RecordForm({ collection: id, record, relations, defaults, hidden = [], onSaved, onCancel, onDirty, footer }: RecordFormProps) {
   const collection = getCollection(id);
   const { today } = useApp();
   // Long documents are edited on the record's own page, not squeezed into a side panel.
@@ -44,6 +46,7 @@ export function RecordForm({ collection: id, record, relations, defaults, hidden
   const prefix = useId();
 
   const set = (name: string, value: FieldValue) => {
+    onDirty?.();
     setValues((v) => ({ ...v, [name]: value }));
     setErrors(({ [name]: _, ...rest }) => rest);
   };

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 
-for (const line of readFileSync(new URL("../../.env.local", import.meta.url), "utf8").split("\n")) {
+for (const line of readFileSync(".env.local", "utf8").split("\n")) {
   const [key, ...rest] = line.split("=");
   if (key && !key.startsWith("#") && rest.length) process.env[key] ??= rest.join("=");
 }
@@ -15,9 +15,10 @@ export const anonymous = () => createClient(url, process.env.SUPABASE_PUBLISHABL
 
 export async function newUser(name = "test") {
   const client = anonymous();
+  const email = `${name.toLowerCase().replaceAll(" ", "-")}-${crypto.randomUUID()}@example.com`, password = "correct-horse-battery";
   const { data, error } = await client.auth.signUp({
-    email: `${name}-${crypto.randomUUID()}@example.com`, password: "correct-horse-battery", options: { data: { display_name: name } },
+    email, password, options: { data: { display_name: name } },
   });
   if (error || !data.user) throw error ?? new Error("sign-up failed");
-  return { client, id: data.user.id };
+  return { client, id: data.user.id, email, password };
 }

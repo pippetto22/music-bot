@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { allCollections } from "@/core/registry";
 import { anonymous, newUser } from "./helpers";
 
-const tables = [...allCollections.map((c) => c.id), "habit_logs", "profiles", "project_stats", "goal_stats"];
+const tables = [...allCollections.map((c) => c.id), "habit_logs", "profiles", "project_stats", "goal_stats", "subtasks"];
 
 let alice: { client: SupabaseClient; id: string }, bob: { client: SupabaseClient; id: string };
 let project: string, task: string;

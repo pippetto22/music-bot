@@ -14,8 +14,6 @@ const CONSTRAINTS: Record<string, string> = {
   one_parent: "A milestone belongs to one project or one goal.",
   dates_in_order: "The end date must not be before the start date.",
   reviews_owner_id_kind_period_start_key: "You already have a review for this period.",
-  public_needs_slug: "Choose an address before publishing your portfolio.",
-  profiles_public_slug_key: "That address is taken. Try another one.",
 };
 
 /** Explains a database refusal without leaking internals to the page. */
@@ -117,7 +115,7 @@ const profileSchema = z.strictObject({
   week_starts_on: z.union([z.literal(0), z.literal(1)]),
   public_enabled: z.boolean(),
   public_slug: z.preprocess((v) => (v === "" ? null : v), z.string().regex(/^[a-z0-9](?:[a-z0-9-]{1,38})[a-z0-9]$/, "Use 3 to 40 lowercase letters, numbers or dashes").nullable()),
-}).partial();
+}).partial().refine((p) => !p.public_enabled || p.public_slug !== null, { path: ["public_slug"], error: "Choose an address first" });
 
 export async function saveProfile(values: unknown): Promise<ActionResult> {
   const user = await requireUser();
@@ -125,6 +123,8 @@ export async function saveProfile(values: unknown): Promise<ActionResult> {
   if (!parsed.success) return { ok: false, error: "Check the highlighted fields.", fields: fieldErrors(parsed.error) };
   const supabase = await createClient();
   const { error } = await supabase.from("profiles").update(parsed.data).eq("owner_id", user.id);
+  // The address is the only profile field that has to be unique.
+  if (error?.code === "23505") return { ok: false, error: "Check the highlighted fields.", fields: { public_slug: "That address is taken. Try another one." } };
   if (error) return { ok: false, error: explain(error) };
   refresh();
   return { ok: true };

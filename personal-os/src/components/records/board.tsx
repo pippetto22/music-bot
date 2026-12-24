@@ -1,6 +1,6 @@
 "use client";
 
-import { DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
+import { DndContext, DragOverlay, KeyboardSensor, type KeyboardCoordinateGetter, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
 import { useId, useState } from "react";
 import { Badge } from "@/components/ui/display";
 import type { Option } from "@/core/types";
@@ -15,6 +15,16 @@ interface BoardProps<T> {
   children: (item: T) => React.ReactNode;
 }
 
+/** An arrow key moves a card one whole column, not a few pixels. */
+const nextColumn: KeyboardCoordinateGetter = (event, { currentCoordinates, context: { collisionRect, droppableRects } }) => {
+  if ((event.code !== "ArrowLeft" && event.code !== "ArrowRight") || !collisionRect) return;
+  event.preventDefault();
+  const center = collisionRect.left + collisionRect.width / 2;
+  const columns = [...droppableRects.values()].map((r) => ({ left: r.left, center: r.left + r.width / 2 })).toSorted((a, b) => a.center - b.center);
+  const target = event.code === "ArrowRight" ? columns.find((c) => c.center > center + 20) : columns.findLast((c) => c.center < center - 20);
+  return target && { ...currentCoordinates, x: currentCoordinates.x + target.center - center };
+};
+
 /** Drag with a mouse, a long press or the keyboard (Space, arrows, Space). */
 export function Board<T extends { id: string }>({ columns, items, columnOf, titleOf, onMove, children }: BoardProps<T>) {
   const [dragging, setDragging] = useState<T | null>(null);
@@ -22,7 +32,7 @@ export function Board<T extends { id: string }>({ columns, items, columnOf, titl
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 6 } }),
-    useSensor(KeyboardSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: nextColumn }),
   );
   const find = (itemId: string | number) => items.find((i) => i.id === itemId);
   const label = (column: string | number) => columns.find((c) => c.value === column)?.label ?? "";

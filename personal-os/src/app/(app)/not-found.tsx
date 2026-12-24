@@ -4,5 +4,5 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/display";
 
 export default function NotFound() {
-  return <EmptyState icon={SearchX} title="Nothing here" action={<Button asChild><Link href="/">Go to Command Center</Link></Button>}>This item was deleted, or the address is wrong.</EmptyState>;
+  return <EmptyState page icon={SearchX} title="Nothing here" action={<Button asChild><Link href="/">Go to Command Center</Link></Button>}>This item was deleted, or the address is wrong.</EmptyState>;
 }

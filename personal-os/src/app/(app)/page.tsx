@@ -59,7 +59,7 @@ export default async function CommandCenter() {
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0 space-y-4">
           <Focus tasks={[...open, ...done]} relations={relations} />
-          <div className="grid items-start gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Card>
               <CardHeader title="Active projects" action={<Button asChild variant="ghost" size="sm"><Link href="/projects">All</Link></Button>} />
               {active.length ? (
@@ -71,7 +71,7 @@ export default async function CommandCenter() {
                     </Link></li>
                   ))}
                 </ul>
-              ) : <p className="px-4 pt-1 pb-4 text-ui text-ink-3">No active projects. <Link href={newRecordHref("projects")} className="text-info hover:underline">Start one</Link>.</p>}
+              ) : <p className="px-4 pt-1 pb-4 text-ui text-ink-3">No active projects. <Link href={newRecordHref("projects")} className="text-info underline underline-offset-2 hover:decoration-2">Start one</Link>.</p>}
             </Card>
             <Card>
               <CardHeader title="Current goals" action={<Button asChild variant="ghost" size="sm"><Link href="/goals">Goal map</Link></Button>} />
@@ -79,7 +79,7 @@ export default async function CommandCenter() {
                 <ul className="px-2 pb-2">
                   {current.map((g) => <li key={g.id}><Link href={`/goals/goals/${g.id}`} className="block rounded-lg px-2 py-1.5 hover:bg-hover"><span className="block truncate">{g.title}</span><Progress value={g.progress} label={`Progress of ${g.title}`} /></Link></li>)}
                 </ul>
-              ) : <p className="px-4 pt-1 pb-4 text-ui text-ink-3">No goals yet. <Link href={newRecordHref("goals")} className="text-info hover:underline">Set the first one</Link>.</p>}
+              ) : <p className="px-4 pt-1 pb-4 text-ui text-ink-3">No goals yet. <Link href={newRecordHref("goals")} className="text-info underline underline-offset-2 hover:decoration-2">Set the first one</Link>.</p>}
             </Card>
           </div>
           <Card>
@@ -99,7 +99,7 @@ export default async function CommandCenter() {
           <QuickNote recent={notes} />
           <Card>
             <CardHeader title="Habits" action={<Button asChild variant="ghost" size="sm"><Link href="/goals/habits">Edit</Link></Button>} />
-            {habits.length ? <HabitGrid habits={habits} compact /> : <p className="px-4 pt-1 pb-4 text-ui text-ink-3">No habits yet. <Link href={newRecordHref("habits")} className="text-info hover:underline">Add one</Link> that serves a goal.</p>}
+            {habits.length ? <HabitGrid habits={habits} compact /> : <p className="px-4 pt-1 pb-4 text-ui text-ink-3">No habits yet. <Link href={newRecordHref("habits")} className="text-info underline underline-offset-2 hover:decoration-2">Add one</Link> that serves a goal.</p>}
           </Card>
           <Card>
             <CardHeader title="Academic progress" action={<Button asChild variant="ghost" size="sm"><Link href="/academic">Open</Link></Button>} />
@@ -110,7 +110,7 @@ export default async function CommandCenter() {
                 <div><dt className="text-ui text-ink-3">Essays final</dt><dd className="font-semibold">{essays.final} of {essays.total}</dd></div>
               </dl>
             )}
-            {exams.length === 0 && applications.total === 0 && essays.total === 0 && <p className="px-4 pt-1 pb-4 text-ui text-ink-3">Add an <Link href={newRecordHref("exams")} className="text-info hover:underline">exam</Link> or an <Link href={newRecordHref("applications")} className="text-info hover:underline">application</Link> to follow it here.</p>}
+            {exams.length === 0 && applications.total === 0 && essays.total === 0 && <p className="px-4 pt-1 pb-4 text-ui text-ink-3">Add an <Link href={newRecordHref("exams")} className="text-info underline underline-offset-2 hover:decoration-2">exam</Link> or an <Link href={newRecordHref("applications")} className="text-info underline underline-offset-2 hover:decoration-2">application</Link> to follow it here.</p>}
           </Card>
         </div>
       </div>

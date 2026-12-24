@@ -759,7 +759,19 @@ isOneToOne: false
       foreignKeyName: "tasks_parent_id_fkey"
       columns: ["owner_id","parent_id"]
 isOneToOne: false
+      referencedRelation: "subtasks"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "tasks_parent_id_fkey"
+      columns: ["owner_id","parent_id"]
+isOneToOne: false
       referencedRelation: "tasks"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "tasks_previous_id_fkey"
+      columns: ["owner_id","previous_id"]
+isOneToOne: false
+      referencedRelation: "subtasks"
       referencedColumns: ["owner_id","id"]
     },{
       foreignKeyName: "tasks_previous_id_fkey"
@@ -911,6 +923,122 @@ isOneToOne: false
                          }
                         Relationships: [
                     
+                  ]
+                },"subtasks": {
+                  Row: {
+                    "application_id": string | null,"category": string,"completed_at": string | null,"created_at": string,"due_date": string | null,"focus_on": string | null,"goal_id": string | null,"id": string,"notes": string | null,"owner_id": string,"parent_application_id": string | null,"parent_goal_id": string | null,"parent_id": string | null,"parent_project_id": string | null,"parent_startup_id": string | null,"parent_status": string,"parent_subject_id": string | null,"previous_id": string | null,"priority": string,"project_id": string | null,"recurrence": string | null,"recurrence_anchor": string | null,"startup_id": string | null,"status": string,"subject_id": string | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "tasks_application_id_fkey"
+      columns: ["owner_id","application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "tasks_application_id_fkey"
+      columns: ["owner_id","parent_application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "tasks_goal_id_fkey"
+      columns: ["owner_id","goal_id"]
+isOneToOne: false
+      referencedRelation: "goal_stats"
+      referencedColumns: ["owner_id","goal_id"]
+    },{
+      foreignKeyName: "tasks_goal_id_fkey"
+      columns: ["owner_id","parent_goal_id"]
+isOneToOne: false
+      referencedRelation: "goal_stats"
+      referencedColumns: ["owner_id","goal_id"]
+    },{
+      foreignKeyName: "tasks_goal_id_fkey"
+      columns: ["owner_id","goal_id"]
+isOneToOne: false
+      referencedRelation: "goals"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "tasks_goal_id_fkey"
+      columns: ["owner_id","parent_goal_id"]
+isOneToOne: false
+      referencedRelation: "goals"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "tasks_parent_id_fkey"
+      columns: ["owner_id","parent_id"]
+isOneToOne: false
+      referencedRelation: "subtasks"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "tasks_parent_id_fkey"
+      columns: ["owner_id","parent_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "tasks_previous_id_fkey"
+      columns: ["owner_id","previous_id"]
+isOneToOne: false
+      referencedRelation: "subtasks"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "tasks_previous_id_fkey"
+      columns: ["owner_id","previous_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "tasks_project_id_fkey"
+      columns: ["owner_id","parent_project_id"]
+isOneToOne: false
+      referencedRelation: "project_stats"
+      referencedColumns: ["owner_id","project_id"]
+    },{
+      foreignKeyName: "tasks_project_id_fkey"
+      columns: ["owner_id","project_id"]
+isOneToOne: false
+      referencedRelation: "project_stats"
+      referencedColumns: ["owner_id","project_id"]
+    },{
+      foreignKeyName: "tasks_project_id_fkey"
+      columns: ["owner_id","parent_project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "tasks_project_id_fkey"
+      columns: ["owner_id","project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "tasks_startup_id_fkey"
+      columns: ["owner_id","parent_startup_id"]
+isOneToOne: false
+      referencedRelation: "startups"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "tasks_startup_id_fkey"
+      columns: ["owner_id","startup_id"]
+isOneToOne: false
+      referencedRelation: "startups"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "tasks_subject_id_fkey"
+      columns: ["owner_id","parent_subject_id"]
+isOneToOne: false
+      referencedRelation: "subjects"
+      referencedColumns: ["owner_id","id"]
+    },{
+      foreignKeyName: "tasks_subject_id_fkey"
+      columns: ["owner_id","subject_id"]
+isOneToOne: false
+      referencedRelation: "subjects"
+      referencedColumns: ["owner_id","id"]
+    }
                   ]
                 }
           }

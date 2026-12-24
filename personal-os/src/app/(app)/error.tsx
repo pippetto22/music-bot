@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/ui/display";
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const router = useRouter();
   return (
-    <EmptyState icon={TriangleAlert} title="This page could not load" action={<Button variant="primary" onClick={() => startTransition(() => { router.refresh(); reset(); })}>Try again</Button>}>
+    <EmptyState page icon={TriangleAlert} title="This page could not load" action={<Button variant="primary" onClick={() => startTransition(() => { router.refresh(); reset(); })}>Try again</Button>}>
       Your data is safe. Check your connection and try again.{error.digest && ` If it keeps happening, look for ${error.digest} in the server log.`}
     </EmptyState>
   );

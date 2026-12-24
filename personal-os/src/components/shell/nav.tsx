@@ -4,7 +4,7 @@ import { CircleCheck, Brain, LayoutDashboard, LogOut, Menu as MenuIcon, Moon, Pl
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { openPalette } from "./command-palette";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuItem, MenuSeparator, Sheet } from "@/components/ui/overlay";
@@ -67,12 +67,20 @@ function AccountMenu({ name, email }: { name: string; email: string }) {
   );
 }
 
+const never = () => () => {};
+
+/** The server cannot know the keyboard, so it assumes the common one. */
+function Shortcut() {
+  const mac = useSyncExternalStore(never, () => /mac|iphone|ipad/i.test(navigator.platform), () => false);
+  return <kbd className="ml-auto font-sans text-2xs">{mac ? "⌘K" : "Ctrl K"}</kbd>;
+}
+
 export function Sidebar(account: { name: string; email: string }) {
   return (
     <aside className="sticky top-0 hidden h-dvh w-58 shrink-0 flex-col border-r px-3 py-3 md:flex print:hidden">
       <Link href="/" className="px-2 pt-1 pb-3 font-semibold tracking-tight">Personal OS</Link>
       <button type="button" onClick={() => openPalette()} className="mb-3 flex h-8 items-center gap-2 rounded-md border border-line-strong bg-surface px-2 text-ui text-ink-3 hover:border-ink-3">
-        <Search aria-hidden className="size-3.5" />Search or capture<kbd className="ml-auto font-sans text-2xs">⌘K</kbd>
+        <Search aria-hidden className="size-3.5" />Search or capture<Shortcut />
       </button>
       <div className="-mx-1 flex-1 overflow-y-auto px-1"><NavLinks /></div>
       <AccountMenu {...account} />

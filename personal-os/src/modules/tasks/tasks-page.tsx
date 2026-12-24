@@ -9,7 +9,7 @@ import { DueDate, QuickAdd, TaskContext, TaskRow, TaskSheet, useTasks } from "./
 import { Board } from "@/components/records/board";
 import { useApp } from "@/components/shell/app-context";
 import { Button } from "@/components/ui/button";
-import { Badge, EmptyState, PageHeader } from "@/components/ui/display";
+import { Badge, EmptyState, FilterRow, PageHeader } from "@/components/ui/display";
 import { Select } from "@/components/ui/form";
 import { getCollection, getField } from "@/core/registry";
 import type { Option, RelationOptions } from "@/core/types";
@@ -73,6 +73,7 @@ export function TasksPage({ view, date, open, completed, deadlines, relations }:
         ))}
       </nav>
       <div className="mb-4 flex flex-wrap items-center gap-2">
+        <FilterRow>
         <Select aria-label="Filter by category" value={category} onChange={(e) => setCategory(e.target.value)} className="w-auto">
           <option value="">Category: all</option>{options("category").map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </Select>
@@ -89,6 +90,7 @@ export function TasksPage({ view, date, open, completed, deadlines, relations }:
             <option value="focus">Sort: what matters now</option><option value="due">Sort: deadline</option><option value="priority">Sort: priority</option><option value="newest">Sort: newest</option>
           </Select>
         )}
+        </FilterRow>
         {(view === "week" || view === "month") && (
           <div className="ml-auto flex items-center gap-1 max-md:ml-0 max-md:w-full">
             <h2 className="mr-2 font-medium max-md:mr-auto">{calendarTitle}</h2>
@@ -173,10 +175,10 @@ function Calendar({ days, month, tasks, deadlines, onOpen, onAdd }: { days: Date
             <li key={day} className={cn("group min-w-0 bg-surface p-2 max-md:border-b", month ? "md:min-h-26" : "md:min-h-72", outside && "bg-canvas max-md:hidden", month && list.length + other.length === 0 && day !== today && "max-md:hidden")}>
               <div className="mb-1 flex items-center justify-between">
                 <span className={cn("tabular text-ui text-ink-3", day === today && "font-semibold text-accent")}><span className={cn(month && "md:sr-only")}>{formatDay(day, "EEE")} </span>{formatDay(day, "d")}<span className="sr-only"> {formatDay(day, "MMMM")}{day === today && ", today"}</span></span>
-                <button type="button" onClick={() => onAdd(day)} aria-label={`Add a task on ${formatDay(day, "d MMMM")}`} className="relative rounded text-ink-3 before:absolute before:-inset-2 hover:text-ink md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"><Plus className="size-4" /></button>
+                <button type="button" onClick={() => onAdd(day)} aria-label={`Add a task on ${formatDay(day, "d MMMM")}`} className="relative rounded text-ink-3 before:absolute before:-inset-2 hover:text-ink pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100"><Plus className="size-4" /></button>
               </div>
               <ul className="space-y-1">
-                {other.slice(0, limit).map((d) => <li key={d.id}><Link href={d.href} title={`${d.label}: ${d.title}`} className="block truncate rounded bg-info-soft px-1.5 py-0.5 text-2xs font-medium text-info hover:underline max-md:text-ui">{d.title}</Link></li>)}
+                {other.slice(0, limit).map((d) => <li key={d.id}><Link href={d.href} title={`${d.label}: ${d.title}`} className="block truncate rounded bg-info-soft px-1.5 py-0.5 text-2xs font-medium text-info underline underline-offset-2 hover:decoration-2 max-md:text-ui">{d.title}</Link></li>)}
                 {list.slice(0, Math.max(0, limit - other.length)).map((t) => (
                   <li key={t.id}><button type="button" onClick={() => onOpen(t)} title={t.title} className={cn("block w-full truncate rounded bg-hover px-1.5 py-0.5 text-left text-2xs font-medium hover:underline max-md:text-ui", t.status === "done" ? "text-ink-3 line-through" : day < today ? "text-danger" : "text-ink")}>{t.title}</button></li>
                 ))}

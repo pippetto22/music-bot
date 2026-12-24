@@ -44,7 +44,7 @@ export async function GoalsOverview() {
         <div className="grid items-center gap-x-4 gap-y-1 py-2 sm:grid-cols-[minmax(0,1fr)_11rem]">
           <div className="min-w-0">
             <Link href={`/goals/goals/${goal.id}`} className={depth === 0 ? "font-semibold hover:underline" : "font-medium hover:underline"}>{goal.title}</Link>
-            <span className="ml-2 text-ui whitespace-nowrap text-ink-3">{HORIZON[goal.horizon]}{goal.target_date && `, ${relativeDay(goal.target_date, today)}`}</span>
+            <span className="block text-ui text-ink-3 xl:ml-2 xl:inline">{HORIZON[goal.horizon]}{goal.target_date && `, ${relativeDay(goal.target_date, today)}`}</span>
           </div>
           <Progress value={goal.progress} label={`Progress of ${goal.title}`} />
           {(task || habit.length > 0) && (
@@ -79,7 +79,7 @@ export async function GoalsOverview() {
               ))}
             </ul>
           </Card>
-          {all.length > goals.length && <p className="text-ui text-ink-3">{plural(all.length - goals.length, "goal")} achieved, paused or dropped in <Link href="/goals/goals" className="text-info hover:underline">all goals</Link>.</p>}
+          {all.length > goals.length && <p className="text-ui text-ink-3">{plural(all.length - goals.length, "goal")} achieved, paused or dropped in <Link href="/goals/goals" className="text-info underline underline-offset-2 hover:decoration-2">all goals</Link>.</p>}
         </div>
       </div>
     </>

@@ -24,3 +24,13 @@ export function resolveWikiLinks(markdown: string, idByTitle: Map<string, string
     }),
   );
 }
+
+/** A readable one-paragraph preview of Markdown. */
+export function plainText(markdown: string): string {
+  return markdown
+    .replace(/^\s*\|?[\s:|-]+\|[\s:|-]*$/gm, "") // table rules
+    .replace(/^\s*(?:#{1,6}|>|[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/gm, "")
+    .replace(/!?\[([^[\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[\[|\]\]|[*`|]/g, "")
+    .replace(/\s+/g, " ").trim();
+}

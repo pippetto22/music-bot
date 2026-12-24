@@ -5,10 +5,11 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { NoteSummary } from "./data";
+import { plainText } from "./logic";
 import { RecordSheet } from "@/components/records/record-sheet";
 import { useApp } from "@/components/shell/app-context";
 import { Button } from "@/components/ui/button";
-import { Badge, EmptyState, PageHeader } from "@/components/ui/display";
+import { Badge, EmptyState, FilterRow, PageHeader } from "@/components/ui/display";
 import { Input, Select } from "@/components/ui/form";
 import { getCollection, getField } from "@/core/registry";
 import type { RelationOptions } from "@/core/types";
@@ -50,10 +51,12 @@ export function NotesPage({ notes, total, tags, relations }: { notes: NoteSummar
           <Input type="search" aria-label="Search notes" placeholder="Search titles and text" value={query} className="pl-8 md:w-72"
             onChange={(e) => { const q = e.target.value; setQuery(q); clearTimeout(timer.current); timer.current = setTimeout(() => update({ q: q.trim() || null }), 250); }} />
         </div>
+        <FilterRow>
         <Select aria-label="Filter by type" value={kind} onChange={(e) => update({ kind: e.target.value })} className="w-auto"><option value="">Type: all</option>{kinds.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</Select>
         {(tags.length > 0 || tag) && <Select aria-label="Filter by tag" value={tag} onChange={(e) => update({ tag: e.target.value })} className="w-auto max-w-44"><option value="">Tag: all</option>{[...new Set([...(tag ? [tag] : []), ...tags])].map((t) => <option key={t} value={t}>{t}</option>)}</Select>}
         <Button aria-pressed={favorites} onClick={() => update({ favorites: favorites ? null : "1" })} className={cn(favorites && "bg-hover")}><Star className={cn(favorites && "fill-current")} />Favorites</Button>
         {filtering && <span aria-live="polite" className="text-ui text-ink-3">{plural(total, "note")}</span>}
+        </FilterRow>
       </div>
       {notes.length === 0 ? (
         filtering ? <EmptyState icon={Search} title="No notes match" action={<Button onClick={() => { setQuery(""); start(() => router.replace(path)); }}>Clear filters</Button>}>Try fewer words or another filter.</EmptyState>
@@ -68,7 +71,7 @@ export function NotesPage({ notes, total, tags, relations }: { notes: NoteSummar
                   {n.is_favorite && <Star role="img" aria-label="Favorite" className="size-3 shrink-0 self-center fill-ink-3 text-ink-3" />}
                   <span className="ml-auto shrink-0 text-ui text-ink-3">{relativeDay(dayIn(timeZone, new Date(n.updated_at)), today)}</span>
                 </span>
-                {n.excerpt && <span className="mt-0.5 line-clamp-2 text-ui text-ink-2">{n.excerpt.replace(/[#*_>`]|\[\[|\]\]/g, "")}</span>}
+                {n.excerpt && <span className="mt-0.5 line-clamp-2 text-ui text-ink-2">{plainText(n.excerpt)}</span>}
                 <span className="mt-1.5 flex flex-wrap items-center gap-1.5"><span className="text-ui text-ink-3">{kinds.find((k) => k.value === n.kind)?.label}</span>{n.tags.map((t) => <Badge key={t}>{t}</Badge>)}</span>
               </Link>
             </li>
@@ -77,7 +80,7 @@ export function NotesPage({ notes, total, tags, relations }: { notes: NoteSummar
       )}
       {notes.length < total && <div className="mt-3 text-center"><Button disabled={pending} onClick={() => update({ limit: String(notes.length + PAGE_SIZE) })}>Show more</Button></div>}
       <RecordSheet open={params.get("new") === "1"} onClose={() => update({ new: null, title: null })} collection="notes" record={null} relations={relations}
-        defaults={{ ...(params.get("title") && { title: params.get("title") }), ...(kind && { kind }), ...(tag && { tags: [tag] }) }} onSaved={(id) => router.push(`/knowledge/${id}`)} />
+        defaults={{ ...(params.get("title") && { title: params.get("title") }), ...(kind && { kind }), ...(tag && { tags: [tag] }) }} onSaved={(id) => router.replace(`/knowledge/${id}`)} />
     </>
   );
 }

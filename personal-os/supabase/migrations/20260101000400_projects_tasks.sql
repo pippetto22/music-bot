@@ -173,6 +173,15 @@ create trigger task_after_status after update of status on public.tasks
   for each row when (old.status is distinct from new.status and (old.status = 'done' or new.status = 'done'))
   execute function private.task_after_status();
 
+-- Subtasks together with what matters about their parent, so they can be found through it.
+-- "s.*" is fixed when the view is created: recreate it when tasks gains a column.
+create view public.subtasks with (security_invoker = true) as
+select s.*, p.status as parent_status, p.project_id as parent_project_id, p.goal_id as parent_goal_id,
+  p.startup_id as parent_startup_id, p.subject_id as parent_subject_id, p.application_id as parent_application_id
+from public.tasks s join public.tasks p on p.id = s.parent_id;
+revoke all on public.subtasks from anon, authenticated;
+grant select on public.subtasks to authenticated;
+
 -- Progress is always derived from real work, never typed in by hand.
 create view public.project_stats with (security_invoker = true) as
 select p.id as project_id, p.owner_id,

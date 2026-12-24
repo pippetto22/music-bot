@@ -35,7 +35,7 @@ export async function CareerOverview() {
           </Card>
         </div>
         <SectionLinks collections={nav.map((c, i) => ({ id: c.id, count: counts[i]! }))} />
-        <p className="text-ui text-ink-3">Your public portfolio is {profile.public_enabled ? <Link href={`/p/${profile.public_slug}`} className="text-info hover:underline">live</Link> : "off"}. Manage it in <Link href="/settings#portfolio" className="text-info hover:underline">Settings</Link>.</p>
+        <p className="text-ui text-ink-3">Your public portfolio is {profile.public_enabled ? <Link href={`/p/${profile.public_slug}`} className="text-info underline underline-offset-2 hover:decoration-2">live</Link> : "off"}. Manage it in <Link href="/settings#portfolio" className="text-info underline underline-offset-2 hover:decoration-2">Settings</Link>.</p>
       </div>
     </>
   );

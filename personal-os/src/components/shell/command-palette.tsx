@@ -36,6 +36,8 @@ export function CommandPalette() {
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
   const [saving, startSaving] = useTransition();
+  const [selected, setSelected] = useState("");
+  const movedByHand = useRef(false);
   const latest = useRef(0);
   const q = query.trim();
 
@@ -55,7 +57,10 @@ export function CommandPalette() {
       try {
         const found = q.length < 2 ? [] : await searchEverything(q);
         // A slow answer to an old question must not replace a newer one.
-        if (ticket === latest.current) setHits(found);
+        if (ticket !== latest.current) return;
+        setHits(found);
+        // What was found comes first, so Enter opens it, unless the arrows already chose something else.
+        if (found[0] && !movedByHand.current) setSelected(found[0].id);
       } catch {
         if (ticket === latest.current) toast.error("Search is not available right now.");
       }
@@ -86,11 +91,12 @@ export function CommandPalette() {
   const shownNew = q ? creatable.filter((c) => matches(`new ${c.label.one}`, q)).slice(0, 4) : creatable.filter((c) => c.id === "tasks" || c.id === "notes");
 
   return (
-    <Command.Dialog open={open} onOpenChange={change} label="Search or capture" shouldFilter={false}
+    <Command.Dialog open={open} onOpenChange={change} label="Search or capture" shouldFilter={false} value={selected} onValueChange={setSelected}
+      onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") movedByHand.current = true; }}
       overlayClassName="fixed inset-0 z-50 bg-black/50" contentClassName="fixed top-[10vh] left-1/2 z-50 w-[calc(100vw-1.5rem)] max-w-xl -translate-x-1/2 animate-in overflow-hidden rounded-xl border border-line-strong bg-raised shadow-2xl">
       <div className="flex items-center gap-2.5 border-b px-4">
         <Search aria-hidden className="size-4 text-ink-3" />
-        <Command.Input value={query} onValueChange={setQuery} placeholder="Search, or type something to capture" className="h-12 flex-1 bg-transparent text-base outline-none placeholder:text-ink-3" />
+        <Command.Input value={query} onValueChange={(v) => { movedByHand.current = false; setQuery(v); }} placeholder="Search, or type something to capture" className="h-12 flex-1 bg-transparent text-base outline-none placeholder:text-ink-3" />
       </div>
       <Command.List className="max-h-[60vh] overflow-y-auto p-1.5">
         {hits.length > 0 && (

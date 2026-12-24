@@ -27,9 +27,9 @@ export async function BusinessOverview() {
         {active.length === 0 ? (
           <EmptyState icon={Rocket} title="No active ideas" className="rounded-xl border border-dashed border-line-strong" action={<Button asChild><Link href={newRecordHref("startups")}>Write down an idea</Link></Button>}>{getCollection("startups").empty}</EmptyState>
         ) : (
-          <Card>
+          <Card className="overflow-hidden">
             <CardHeader title="From idea to growth" />
-            <div className="grid gap-px border-t bg-line sm:grid-cols-5 [&>*]:bg-surface [&>:first-child]:rounded-bl-xl [&>:last-child]:rounded-br-xl">
+            <div className="grid gap-px border-t bg-line sm:grid-cols-5 [&>*]:bg-surface">
               {stages.slice(0, 5).map((stage) => {
                 const here = active.filter((s) => s.stage === stage.value);
                 return (

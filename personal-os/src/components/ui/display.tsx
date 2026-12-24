@@ -22,7 +22,7 @@ export function CardHeader({ title, meta, action, id }: { title: string; meta?: 
   return (
     <div className="flex min-h-11 items-center justify-between gap-3 px-4 pt-2">
       <h2 id={id} className="flex min-w-0 items-baseline gap-2 font-medium"><span className="truncate">{title}</span>{meta && <span className="tabular shrink-0 text-ui font-normal text-ink-3">{meta}</span>}</h2>
-      {action}
+      {action && <div className="-mr-2">{action}</div>}
     </div>
   );
 }
@@ -41,15 +41,21 @@ export function Progress({ value, label, className }: { value: number | null; la
   );
 }
 
-export function EmptyState({ icon: Icon, title, children, action, className }: { icon: LucideIcon; title: string; children: ReactNode; action?: ReactNode; className?: string }) {
+export function EmptyState({ icon: Icon, title, children, action, className, page }: { icon: LucideIcon; title: string; children: ReactNode; action?: ReactNode; className?: string; /** The message is the whole page, so its title is the page heading. */ page?: boolean }) {
+  const Title = page ? "h1" : "p";
   return (
     <div className={cn("flex flex-col items-center px-6 py-12 text-center", className)}>
       <Icon aria-hidden className="size-5 text-ink-3" />
-      <p className="mt-3 font-medium">{title}</p>
+      <Title className="mt-3 font-medium">{title}</Title>
       <p className="mt-1 max-w-sm text-ui text-pretty text-ink-3">{children}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
+}
+
+/** Filters on one line: they wrap on wide screens and scroll sideways on a phone. */
+export function FilterRow({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("flex min-w-0 items-center gap-2 max-md:-mx-4 max-md:-my-1 max-md:w-[calc(100%+2rem)] max-md:overflow-x-auto max-md:px-4 max-md:py-1 md:flex-1 md:flex-wrap [&>*]:shrink-0", className)}>{children}</div>;
 }
 
 export function PageHeader({ title, description, actions }: { title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
