@@ -102,7 +102,9 @@ export function BackupCard() {
   const [pending, start] = useTransition();
   const restore = () => file && start(async () => {
     try {
-      const response = await fetch("/api/backup", { method: "POST", headers: { "Content-Type": "application/json" }, body: file });
+      // Compressed, so years of notes still fit through the size limits of web hosts.
+      const body = await new Response(file.stream().pipeThrough(new CompressionStream("gzip"))).blob();
+      const response = await fetch("/api/backup", { method: "POST", headers: { "Content-Type": "application/gzip" }, body });
       const result = (await response.json()) as { restored?: number; error?: string };
       if (response.ok) { toast.success(`${plural(result.restored ?? 0, "item")} restored`); router.refresh(); } else toast.error(result.error ?? "The backup could not be restored.");
     } catch {

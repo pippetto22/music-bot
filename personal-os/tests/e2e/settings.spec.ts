@@ -25,13 +25,18 @@ test("profile and preferences are saved and checked", async ({ page, me }) => {
 test("backup: download, lose something, restore", async ({ page, me }) => {
   const project = await insert(me, "projects", { title: "Precious project" });
   await insert(me, "tasks", { title: "Precious task", project_id: project });
+  // Bigger than the 4.5 MB many hosts allow for one request.
+  const words = Array.from({ length: 24_000 }, (_, i) => `word${(i * 7919) % 9973}`).join(" ");
+  for (let i = 0; i < 28; i++) await insert(me, "notes", { title: `Long note ${i}`, content: words.slice(0, 199_000) });
   await page.goto("/settings");
   const waiting = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download backup" }).click();
   const download = await waiting;
   expect(download.suggestedFilename()).toMatch(/^personal-os-\d{4}-\d\d-\d\d\.json$/);
   const file = await download.path();
-  expect(await readFile(file, "utf8")).toContain("Precious task");
+  const text = await readFile(file, "utf8");
+  expect(text).toContain("Precious task");
+  expect(text.length).toBeGreaterThan(4_500_000);
 
   await me.db.from("projects").delete().eq("id", project);
   await me.db.from("tasks").delete().neq("title", "");

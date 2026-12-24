@@ -76,8 +76,12 @@ test("search and filters find notes by their text", async ({ page, me }) => {
 test("the palette searches, captures and navigates from the keyboard", async ({ page, me }) => {
   await insert(me, "essays", { title: "Common App draft" });
   await page.goto("/");
-  await page.keyboard.press("Control+k");
   const input = page.getByPlaceholder("Search, or type something to capture");
+  // A page that has just loaded may not be listening yet.
+  await expect(async () => {
+    if (!(await input.isVisible())) await page.keyboard.press("Control+k");
+    await expect(input).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await input.fill("common app");
   await expect(page.getByRole("option", { name: /Common App draft/ })).toBeVisible();
   await page.keyboard.press("Enter");
@@ -87,12 +91,14 @@ test("the palette searches, captures and navigates from the keyboard", async ({ 
   await input.fill("Call the counsellor tomorrow");
   await page.getByRole("option", { name: /Add task “Call the counsellor”/ }).click();
   await expect(page.getByText(/Task added/)).toBeVisible();
+  await expect(input).toBeHidden();
   expect((await rows<{ title: string }>(me, "tasks"))[0]!.title).toBe("Call the counsellor");
 
   await page.keyboard.press("Control+k");
   await input.fill("An idea worth keeping");
   await page.getByRole("option", { name: /Save note/ }).click();
   await expect.poll(async () => (await rows<Note>(me, "notes"))[0]?.title).toBe("An idea worth keeping");
+  await expect(input).toBeHidden();
 
   await page.keyboard.press("Control+k");
   await input.fill("travel");

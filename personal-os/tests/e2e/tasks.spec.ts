@@ -98,6 +98,8 @@ test("the board moves tasks by mouse and by keyboard", async ({ page, me }) => {
   await card.focus();
   await page.keyboard.press("Space");
   await expect(page.getByText("Over In progress.")).toBeAttached();
+  // The card is measured just after it is picked up; nobody presses the next key within a frame.
+  await page.waitForTimeout(150);
   await page.keyboard.press("ArrowRight");
   await expect(page.getByText("Over Waiting.")).toBeAttached();
   await page.keyboard.press("Space");

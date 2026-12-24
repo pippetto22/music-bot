@@ -69,11 +69,12 @@ function Legend({ series }: { series: Series[] }) {
   return <div className="mb-2 flex gap-4 text-ui text-ink-2">{series.map((s) => <span key={s.key} className="flex items-center gap-1.5"><span aria-hidden className="size-2 rounded-full" style={{ background: `var(--chart-${s.color})` }} />{s.name}</span>)}</div>;
 }
 
+// Charts are first drawn at a guessed size and then measured; the boxes below clip that first guess.
 export function Bars({ data, series, format = { kind: "number" }, caption, className }: { data: Point[]; series: Series[]; format?: ValueFormat; caption: string; className?: string }) {
   return (
     <figure>
       {series.length > 1 && <Legend series={series} />}
-      <div aria-hidden className={cn("h-40", className)}>
+      <div aria-hidden className={cn("overflow-hidden h-40", className)}>
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 160 }}>
           <BarChart data={data} margin={{ top: 8, right: 0, bottom: 0, left: 0 }} barGap={2} accessibilityLayer={false}>
             <CartesianGrid vertical={false} stroke="var(--line)" />
@@ -96,7 +97,7 @@ export function Trend({ data, name, target, caption, className }: { data: Point[
   const ticks = roundTicks(Math.min(...values), Math.max(...values));
   return (
     <figure>
-      <div aria-hidden className={cn("h-48", className)}>
+      <div aria-hidden className={cn("overflow-hidden h-48", className)}>
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 480, height: 192 }}>
           <LineChart data={data} margin={{ top: 16, right: 16, bottom: 0, left: 0 }} accessibilityLayer={false}>
             <CartesianGrid vertical={false} stroke="var(--line)" />
